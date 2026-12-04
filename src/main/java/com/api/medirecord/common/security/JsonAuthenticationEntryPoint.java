@@ -31,11 +31,15 @@ public class JsonAuthenticationEntryPoint implements AuthenticationEntryPoint {
 	@Override
 	public void commence(HttpServletRequest request, HttpServletResponse response,
 			AuthenticationException authenticationException) throws IOException {
+		String detailMessage = authenticationException != null && authenticationException.getMessage() != null
+				? authenticationException.getMessage()
+				: ErrorCode.UNAUTHENTICATED.getDefaultMessage();
 		ProblemDetail problem = ProblemDetail.forStatusAndDetail(ErrorCode.UNAUTHENTICATED.getStatus(),
-				ErrorCode.UNAUTHENTICATED.getDefaultMessage());
+				detailMessage);
 		problem.setTitle(ErrorCode.UNAUTHENTICATED.getCode());
 		problem.setInstance(java.net.URI.create(request.getRequestURI()));
 		problem.setProperty("code", ErrorCode.UNAUTHENTICATED.getCode());
+		problem.setProperty("authError", authenticationException != null ? authenticationException.getClass().getSimpleName() : "None");
 		problem.setProperty("timestamp", Instant.now());
 		problem.setProperty("traceId", MDC.get("traceId"));
 
